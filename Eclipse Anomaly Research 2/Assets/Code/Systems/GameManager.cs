@@ -2,12 +2,15 @@ using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.Events;
+using System.Collections;
 
 public class GameManager : MonoBehaviour
 {
     [Header("General")]
     public bool mUseEscapeQuit;
     public UnityEvent mOnConfigure;
+
+    public GameObject mLoadingScreen;
 
     void Start()
     {
@@ -25,6 +28,20 @@ public class GameManager : MonoBehaviour
 
     public void ChangeScene(string _name)
     {
-        SceneManager.LoadScene(_name);
+        if (mLoadingScreen)
+            mLoadingScreen.SetActive(true);
+
+        StartCoroutine(LoadScene(_name));
+    }
+
+    IEnumerator LoadScene(string _name)
+    {
+        AsyncOperation scene = SceneManager.LoadSceneAsync(_name);
+
+
+        if (!scene.isDone)
+        {
+            yield return null;
+        }
     }
 }

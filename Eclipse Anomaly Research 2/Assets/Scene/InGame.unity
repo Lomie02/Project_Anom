@@ -9412,6 +9412,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 4697101998805247656, guid: f6824a47069d5004e99ef42626702551, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1.482
+      objectReference: {fileID: 0}
     - target: {fileID: 5064768872252147529, guid: f6824a47069d5004e99ef42626702551, type: 3}
       propertyPath: m_Name
       value: Player Hub

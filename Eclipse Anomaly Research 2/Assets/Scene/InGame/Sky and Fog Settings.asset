@@ -24,13 +24,13 @@ MonoBehaviour:
     m_Value: {x: 0.5, y: 0.5}
   intensity:
     m_OverrideState: 1
-    m_Value: 0.081
+    m_Value: 0.329
   smoothness:
     m_OverrideState: 1
-    m_Value: 0.2
+    m_Value: 0.446
   roundness:
     m_OverrideState: 1
-    m_Value: 1
+    m_Value: 0.958
   rounded:
     m_OverrideState: 1
     m_Value: 0
