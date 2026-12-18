@@ -2005,6 +2005,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7770188200492359523, guid: ac758f976684c1a478cf5847e5af7985, type: 3}
+      propertyPath: mOnConfigure.m_PersistentCalls.m_Calls.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7770188200492359523, guid: ac758f976684c1a478cf5847e5af7985, type: 3}
+      propertyPath: mOnConfigure.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

@@ -40,7 +40,7 @@ public class AnomalyManager : MonoBehaviour
         // Prepare a list of zones that have no active anomaly.
         for (int i = 0; i < mZoneObjects.Count; i++)
         {
-            if (mZoneObjects[i].IsAnomalyActive()) continue;
+            if (mZoneObjects[i].IsAnomalyActive() || mZoneObjects[i].IsCurrentlyViewed()) continue;
 
             zonesReady.Add(mZoneObjects[i]);
         }
@@ -82,6 +82,11 @@ public class AnomalyManager : MonoBehaviour
         }
 
         return zone;
+    }
+
+    public void ReportAnomaly(ZoneAsset _zone)
+    {
+        _zone.ClearAnomalies();
     }
 
     public bool ReportAnomaly(AnomalyType _type, int _zoneId)

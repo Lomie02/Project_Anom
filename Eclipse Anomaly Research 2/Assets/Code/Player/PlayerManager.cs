@@ -78,6 +78,11 @@ public class PlayerManager : MonoBehaviour
         }
     }
 
+    public bool LookingAtMonitor()
+    {
+        return mZoomedIn;
+    }
+
     public void ToggleZoom()
     {
         mZoomedIn = !mZoomedIn;

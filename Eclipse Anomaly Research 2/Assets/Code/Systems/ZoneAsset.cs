@@ -41,6 +41,11 @@ public class ZoneAsset : MonoBehaviour
         mZoneCamera.gameObject.SetActive( _state );
     }
 
+    public bool IsCurrentlyViewed()
+    {
+        return mZoneCamera.gameObject.activeSelf;
+    }
+
     public int GetId()
     {
         return mZoneID;

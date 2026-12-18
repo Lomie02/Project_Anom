@@ -14,7 +14,16 @@ public class CameraManager : MonoBehaviour
     public TextMeshProUGUI mCameraLocationText;
     public Slider mLoadBar;
 
-    public Button[] mInteractableButtons;
+    public Camera mPLayerCamera;
+    public RawImage mRawFeed;
+    public RectTransform mScanRecticle;
+
+    float mRaycastDistance = 20f;
+    public LayerMask mDetectionLayer;
+    bool mIsScanning;
+    bool mAnomalyFound = false;
+
+    public GameObject mScanPulse;
     //================
 
     int mGeneratedId = -1;
@@ -26,8 +35,15 @@ public class CameraManager : MonoBehaviour
     bool mIsLoadingNewFeed = false;
     float mLoadBarRate = 2f;
 
+    AnomalyManager mAnomalyManager;
+    PlayerManager mPlayerManager;
+
+    public GameObject mAnomalyResults;
+    public TextMeshProUGUI mResultsText;
     void Start()
     {
+        mPlayerManager = FindAnyObjectByType<PlayerManager>();
+        mAnomalyManager = GetComponent<AnomalyManager>();
         // Find & add all zones
         ZoneAsset[] zones = GetComponentsInChildren<ZoneAsset>();
 
@@ -38,6 +54,7 @@ public class CameraManager : MonoBehaviour
         }
 
         StartCoroutine(SetUp());
+        mScanPulse.SetActive(false);
 
     }
 
@@ -48,8 +65,89 @@ public class CameraManager : MonoBehaviour
             mLoadBar.value = Mathf.Lerp(mLoadBar.value, mLoadBar.maxValue, mLoadBarRate * Time.deltaTime);
         }
 
+        if (Input.GetKeyDown(KeyCode.A) && !mIsLoadingNewFeed && mPlayerManager.LookingAtMonitor())
+        {
+            PreviousCamera();
+        }
+
+        if (Input.GetKeyDown(KeyCode.D) && !mIsLoadingNewFeed && mPlayerManager.LookingAtMonitor())
+        {
+            NextCamera();
+        }
+
+        if (Input.GetKeyDown(KeyCode.Mouse0) && mPlayerManager.LookingAtMonitor() && !mIsScanning)
+        {
+            AttemptReport();
+        }
 
     }
+
+    public void AttemptReport()
+    {
+        mScanPulse.SetActive(true);
+        mScanRecticle.gameObject.SetActive(true);
+
+        mIsScanning = true;
+        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(mRawFeed.rectTransform, Input.mousePosition, mPLayerCamera, out Vector2 local))
+        {
+            return;
+        }
+
+        Rect rext = mRawFeed.rectTransform.rect;
+
+        float x = (local.x - rext.xMin) / rext.width;
+        float y = (local.y - rext.yMin) / rext.height;
+
+        mScanRecticle.anchoredPosition = new Vector2(local.x, local.y);
+
+        if (x < 0f || x > 1f || y < 0f || y > 1f) return;
+
+        Ray ray = mZoneObjects[mActiveZone].GetMainCamera().ViewportPointToRay(new Vector3(x, y, 0.0f));
+
+        if (Physics.Raycast(ray, out RaycastHit hit, mRaycastDistance, mDetectionLayer))
+        {
+            if (hit.collider.gameObject.CompareTag("Anomaly"))
+            {
+                AnomalyAsset asset = hit.collider.gameObject.GetComponent<AnomalyAsset>();
+
+                mAnomalyFound = true;
+            }
+            else
+            {
+                mAnomalyFound = false;
+            }
+        }
+
+        StartCoroutine(ReportResults());
+    }
+
+    IEnumerator ReportResults()
+    {
+        // Show the scan UI
+
+        yield return new WaitForSeconds(5);
+
+        mAnomalyResults.SetActive(true);
+        if (mAnomalyFound)
+        {
+            mAnomalyManager.ReportAnomaly(mZoneObjects[mActiveZone]);
+            mResultsText.text = "ANOMALY REMOVED";
+            mResultsText.color = Color.green;
+        }
+        else
+        {
+            mResultsText.text = "NO ANOMALY DETECTED";
+            mResultsText.color = Color.red;
+        }
+
+        mIsScanning = false;
+        mAnomalyFound = false;
+        mScanRecticle.gameObject.SetActive(false);
+        mScanPulse.SetActive(false);
+
+        // Display results
+    }
+
     IEnumerator SetUp()
     {
         yield return new WaitForSeconds(1f);
@@ -77,22 +175,23 @@ public class CameraManager : MonoBehaviour
 
     public void NextCamera()
     {
+        if (mIsScanning) return;
+
         if (mZoneObjects.Count < 2) return;
 
         mIsLoadingNewFeed = true;
         mLoadBar.value = 0;
-        ToggleButtons(false);
         StartCoroutine(NextCameraWait());
     }
 
     public void PreviousCamera()
     {
+        if (mIsScanning) return;
         if (mZoneObjects.Count < 2) return;
 
         mIsLoadingNewFeed = true;
         mLoadBar.value = 0;
 
-        ToggleButtons(false);
         StartCoroutine(PrevCameraWait());
 
     }
@@ -126,7 +225,6 @@ public class CameraManager : MonoBehaviour
         if (mLoadingFeedScreen)
             mLoadingFeedScreen.SetActive(false);
         mIsLoadingNewFeed = false;
-        ToggleButtons(true);
     }
 
     IEnumerator PrevCameraWait()
@@ -157,15 +255,6 @@ public class CameraManager : MonoBehaviour
         if (mLoadingFeedScreen)
             mLoadingFeedScreen.SetActive(false);
         mIsLoadingNewFeed = false;
-        ToggleButtons(true);
-    }
-
-    void ToggleButtons(bool _state)
-    {
-        foreach(Button b in mInteractableButtons)
-        {
-            b.interactable = _state;
-        }
     }
 
     public int GetCurrentZoneId()
