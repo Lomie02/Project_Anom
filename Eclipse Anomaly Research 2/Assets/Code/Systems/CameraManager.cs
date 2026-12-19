@@ -40,6 +40,8 @@ public class CameraManager : MonoBehaviour
 
     public GameObject mAnomalyResults;
     public TextMeshProUGUI mResultsText;
+
+    public float mScanDuration = 5f;
     void Start()
     {
         mPlayerManager = FindAnyObjectByType<PlayerManager>();
@@ -84,10 +86,6 @@ public class CameraManager : MonoBehaviour
 
     public void AttemptReport()
     {
-        mScanPulse.SetActive(true);
-        mScanRecticle.gameObject.SetActive(true);
-
-        mIsScanning = true;
         if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(mRawFeed.rectTransform, Input.mousePosition, mPLayerCamera, out Vector2 local))
         {
             return;
@@ -101,6 +99,12 @@ public class CameraManager : MonoBehaviour
         mScanRecticle.anchoredPosition = new Vector2(local.x, local.y);
 
         if (x < 0f || x > 1f || y < 0f || y > 1f) return;
+
+        // Begin scan
+        mScanPulse.SetActive(true);
+        mScanRecticle.gameObject.SetActive(true);
+
+        mIsScanning = true;
 
         Ray ray = mZoneObjects[mActiveZone].GetMainCamera().ViewportPointToRay(new Vector3(x, y, 0.0f));
 
@@ -125,7 +129,7 @@ public class CameraManager : MonoBehaviour
     {
         // Show the scan UI
 
-        yield return new WaitForSeconds(5);
+        yield return new WaitForSeconds(mScanDuration);
 
         mAnomalyResults.SetActive(true);
         if (mAnomalyFound)
@@ -193,7 +197,6 @@ public class CameraManager : MonoBehaviour
         mLoadBar.value = 0;
 
         StartCoroutine(PrevCameraWait());
-
     }
 
     IEnumerator NextCameraWait()

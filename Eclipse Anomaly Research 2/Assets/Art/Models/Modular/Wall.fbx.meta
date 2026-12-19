@@ -3,7 +3,12 @@ guid: edfe3d15fb7fdc54e902810b7c0464df
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Wall_Beams
+    second: {fileID: 2100000, guid: c46eb89a5978c0a4abe4ddfdc83b6521, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

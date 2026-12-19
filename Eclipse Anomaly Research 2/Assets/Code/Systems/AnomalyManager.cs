@@ -29,31 +29,34 @@ public class AnomalyManager : MonoBehaviour
 
     IEnumerator SpawnAnomaly()
     {
-        if (mFirstTimeSpawn)
+        while (true)
         {
-            mFirstTimeSpawn = false;
-            yield return new WaitForSeconds(mStartWait);
-        }
+            if (mFirstTimeSpawn)
+            {
+                mFirstTimeSpawn = false;
+                yield return new WaitForSeconds(mStartWait);
+            }
 
-        List<ZoneAsset> zonesReady = new List<ZoneAsset>();
+            List<ZoneAsset> zonesReady = new List<ZoneAsset>();
 
-        // Prepare a list of zones that have no active anomaly.
-        for (int i = 0; i < mZoneObjects.Count; i++)
-        {
-            if (mZoneObjects[i].IsAnomalyActive() || mZoneObjects[i].IsCurrentlyViewed()) continue;
+            // Prepare a list of zones that have no active anomaly.
+            for (int i = 0; i < mZoneObjects.Count; i++)
+            {
+                if (mZoneObjects[i].IsAnomalyActive() || mZoneObjects[i].IsCurrentlyViewed()) continue;
 
-            zonesReady.Add(mZoneObjects[i]);
-        }
+                zonesReady.Add(mZoneObjects[i]);
+            }
 
-        // If the ready zones list is empty, wait for next spawn time.
-        if (zonesReady.Count < 1)
+            // If the ready zones list is empty, wait for next spawn time.
+            if (zonesReady.Count < 1)
+                yield return new WaitForSeconds(mSpawnTime);
+
+            ZoneAsset targetZone = SelectRandomZone(zonesReady);
+
+            targetZone.SpawnRandomAnomaly();
+
             yield return new WaitForSeconds(mSpawnTime);
-
-        ZoneAsset targetZone = SelectRandomZone(zonesReady);
-
-        targetZone.SpawnRandomAnomaly();
-
-        yield return new WaitForSeconds(mSpawnTime);
+        }
     }
 
     ZoneAsset SelectRandomZone(List<ZoneAsset> _list)
