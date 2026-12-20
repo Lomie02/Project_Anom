@@ -30,13 +30,18 @@ public class PlayerManager : MonoBehaviour
     public float mCameraViewingFov = 35.0f;
 
     [Header("User Interface")]
+    public bool mTouchZonesOnStart = true;
     public GameObject mViewZones;
+
+    public int mPlayerLives = 3;
 
     void Start()
     {
         mPlayerCamera = GetComponentInChildren<Camera>();
 
         mDefaultFov = mPlayerCamera.fieldOfView;
+
+        SetTouchZone(mTouchZonesOnStart);
     }
 
     public void Update()
@@ -78,6 +83,28 @@ public class PlayerManager : MonoBehaviour
         }
     }
 
+    public void GiveLive()
+    {
+        mPlayerLives++;
+        mPlayerLives = Mathf.Clamp(mPlayerLives, 0, 4);
+    }
+
+    public int GetPlayerLives()
+    {
+        return mPlayerLives;
+    }
+
+    public void UseLive()
+    {
+        mPlayerLives--;
+        mPlayerLives = Mathf.Clamp(mPlayerLives, 0, 4);
+    }
+
+    public void SetTouchZone(bool _state)
+    {
+        mViewZones.SetActive(_state);
+    }
+
     public bool LookingAtMonitor()
     {
         return mZoomedIn;
@@ -90,6 +117,12 @@ public class PlayerManager : MonoBehaviour
         if (mViewZones)
             mViewZones.SetActive(!mZoomedIn);
 
+        mLerpingZoom = true;
+    }
+
+    public void ExitZoom()
+    {
+        mZoomedIn = false;
         mLerpingZoom = true;
     }
 

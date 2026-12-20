@@ -188,6 +188,12 @@ public class CameraManager : MonoBehaviour
         StartCoroutine(NextCameraWait());
     }
 
+    public void UpgradeFasterScan()
+    {
+        float newCharge = mScanDuration / 2;
+        mScanDuration = newCharge;
+    }
+
     public void PreviousCamera()
     {
         if (mIsScanning) return;

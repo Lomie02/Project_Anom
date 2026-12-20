@@ -13,6 +13,7 @@ public class AnomalyManager : MonoBehaviour
     float mSpawnTime = 12;
     float mStartWait = 12;
     bool mFirstTimeSpawn = true;
+    bool mAnomSpawnActive = false;
 
     void Start()
     {
@@ -23,13 +24,22 @@ public class AnomalyManager : MonoBehaviour
         {
             mZoneObjects.Add(z);
         }
+    }
 
+    public void StartAnomalySpawn()
+    {
+        mAnomSpawnActive = true;
         StartCoroutine(SpawnAnomaly());
+    }
+
+    public void StopSpawn()
+    {
+        mAnomSpawnActive = false;
     }
 
     IEnumerator SpawnAnomaly()
     {
-        while (true)
+        while (mAnomSpawnActive)
         {
             if (mFirstTimeSpawn)
             {

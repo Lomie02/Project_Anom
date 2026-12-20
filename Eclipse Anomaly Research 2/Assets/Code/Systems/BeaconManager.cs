@@ -14,7 +14,7 @@ public class BeaconManager : MonoBehaviour
     public float mBeaconLightMax = 7;
     public float mBeaconLightCharge = 0.01f;
 
-
+    public bool mDoubleChargeEnabled = false;
 
     float mTimer;
     float mChargeRate;
@@ -35,8 +35,12 @@ public class BeaconManager : MonoBehaviour
 
         if (!mIsBeaconReady)
         {
+            if (mDoubleChargeEnabled)
+                mTimer += mBeaconCharge * 2 * Time.deltaTime;
+            else
+                mTimer += mBeaconCharge * Time.deltaTime;
 
-            mTimer += mBeaconCharge * Time.deltaTime;
+
             if (mTimer >= mBeaconMaxCharge)
             {
                 mIsBeaconReady = true;
@@ -56,5 +60,10 @@ public class BeaconManager : MonoBehaviour
         mIsBeaconReady = false;
         mBeaconLight.intensity = 0;
         mBeaconShader.sharedMaterials[1].SetFloat("_Intensity", mTimer);
+    }
+
+    public void UpgradeDoubleCharge()
+    {
+        mDoubleChargeEnabled = true;
     }
 }

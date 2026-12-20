@@ -11,7 +11,12 @@ public class GameManager : MonoBehaviour
     public UnityEvent mOnConfigure;
 
     public GameObject mLoadingScreen;
+    public GameObject mPauseMenu;
 
+    public UnityEvent mOnPaused;
+    public UnityEvent mOnResume;
+
+    public bool mAllowedToPause = true;
     void Start()
     {
         mOnConfigure.Invoke();
@@ -20,10 +25,42 @@ public class GameManager : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Escape) && mUseEscapeQuit)
+        if (Input.GetKeyDown(KeyCode.Escape))
         {
-            Application.Quit();
+            if (mUseEscapeQuit)
+            {
+                Application.Quit();
+            }
+            else if (!mUseEscapeQuit && !mPauseMenu.activeSelf)
+            {
+                PauseGame();
+            }
+
         }
+
+    }
+
+    public void SetPauseMenuInteractionPermission(bool _state)
+    {
+        mAllowedToPause = _state;
+    }
+
+    public void PauseGame()
+    {
+        if (!mAllowedToPause) return;
+
+        mOnPaused.Invoke();
+        if (mPauseMenu)
+            mPauseMenu.SetActive(true);
+    }
+
+    public void ResumeGame()
+    {
+        if (!mAllowedToPause) return;
+
+        mOnResume.Invoke();
+        if (mPauseMenu)
+            mPauseMenu.SetActive(false);
     }
 
     public void ChangeScene(string _name)
@@ -37,7 +74,6 @@ public class GameManager : MonoBehaviour
     IEnumerator LoadScene(string _name)
     {
         AsyncOperation scene = SceneManager.LoadSceneAsync(_name);
-
 
         if (!scene.isDone)
         {
