@@ -970,7 +970,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 281625212}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 733065141}
+        m_TargetAssemblyTypeName: ModeSelectManager, Assembly-CSharp
+        m_MethodName: BeginNewGameLoad
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &281625212
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1694,7 +1706,7 @@ GameObject:
   - component: {fileID: 562550673}
   - component: {fileID: 562550672}
   m_Layer: 0
-  m_Name: Steam Manger
+  m_Name: Steam Manager
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1760,7 +1772,7 @@ MonoBehaviour:
   mGameModeName: {fileID: 1816601663}
   mGameModeDescription: {fileID: 909110521}
   mNewGameButton: {fileID: 281625211}
-  mModeThumbnail: {fileID: 0}
+  mModeThumbnail: {fileID: 924528853}
   mGameModes:
   - mActiveMode: 1
     mName: Story (Casual)
@@ -1768,7 +1780,7 @@ MonoBehaviour:
     mNightsToPlay: 5
     mLevelName: InGame
     mUseNewGame: 1
-    mThumbnail: {fileID: 21300000, guid: a43a3b1ea79b05d4e9cfc5e483269478, type: 3}
+    mThumbnail: {fileID: 21300000, guid: 6dcc686ca45aa134e94ff26451c4e654, type: 3}
     mMode: 0
   - mActiveMode: 1
     mName: Perma Death

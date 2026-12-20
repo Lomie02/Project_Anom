@@ -55,6 +55,7 @@ public class ModeSelectManager : MonoBehaviour
         SetViewer(false);
 
         CreateModes();
+        SelectMode(0);
     }
 
     void CreateModes()
@@ -100,6 +101,15 @@ public class ModeSelectManager : MonoBehaviour
 
     public void BeginGameLoad()
     {
+        PlayerPrefs.SetInt("game_mode", (int)mGameModes[mCurrentModeSelected].mMode);
+        PlayerPrefs.Save();
+
+        mGameManager.ChangeScene(mGameModes[mCurrentModeSelected].mLevelName);
+    }
+
+    public void BeginNewGameLoad()
+    {
+        PlayerPrefs.SetInt("new_game_load", 1);
         PlayerPrefs.SetInt("game_mode", (int)mGameModes[mCurrentModeSelected].mMode);
         PlayerPrefs.Save();
 

@@ -1,10 +1,13 @@
 using NUnit.Framework;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Runtime.Serialization.Formatters.Binary;
+using TMPro;
+using UnityEditor.Build;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
-using System.Collections.Generic;
-using System.Collections;
-using TMPro;
 
 [System.Serializable]
 public struct Upgrade
@@ -17,6 +20,21 @@ public struct Upgrade
     public UnityEvent mOnPurchased;
 
 }
+
+[System.Serializable]
+public struct UpgradeData
+{
+    public string mName;
+    public bool mPurchased;
+}
+
+
+[System.Serializable]
+public class UpgradeSaveContainer
+{
+    public UpgradeData[] mUpgradeData;
+}
+
 public class UpgradeManager : MonoBehaviour
 {
     public bool mUpgradeOnStart = true;
@@ -34,9 +52,23 @@ public class UpgradeManager : MonoBehaviour
     public Transform mUpgradeContainer;
     public GameObject mTarotPrefab;
 
+    public GameObject mUpgradeUI;
+    UpgradeSaveContainer mUpgradeSave = new UpgradeSaveContainer();
+
     bool mHasCompleteSetup = false;
+    bool mHasLoadedSave = false;
     private void Start()
     {
+        if (!PlayerPrefs.HasKey("new_game_load"))
+        {
+            LoadUpgrades();
+            FetehUpgradeData();
+        }
+        else
+            PlayerPrefs.DeleteKey("new_game_load");
+
+
+        // Create Tarots
         if (mUpgradeOnStart)
             SetUpUpgradeCards();
     }
@@ -57,24 +89,41 @@ public class UpgradeManager : MonoBehaviour
         mHasCompleteSetup = true;
 
         if (allowedToUpgrade)
+        {
+            if (mUpgradeUI)
+                mUpgradeUI.SetActive(true);
             CreateUpgradeCards();
+        }
+        else
+            mOnUpgradePicked.Invoke();
     }
 
     void CreateUpgradeCards()
     {
         int currentUpgrades = 0;
         bool hasAllUpgrades = false;
+
+        int fallbackMax = 50;
+        int fallbackCurrent = 0;
+
+        int MaxUpgrade = 0;
+        MaxUpgrade = mAvailableUpgrades.Count;
+        MaxUpgrade = Mathf.Clamp(MaxUpgrade, 0, mMaxUpgradeCards);
+
         while (!hasAllUpgrades)
         {
-            if (currentUpgrades >= mMaxUpgradeCards) break;
+            if (fallbackCurrent > fallbackMax) break;
+            if (currentUpgrades >= MaxUpgrade) break;
 
             int rand = Random.Range(0, mAvailableUpgrades.Count);
 
             var upgradePicked = mAvailableUpgrades[rand];
 
+            Debug.Log(rand);
+
             if (upgradePicked.mChosenForCard) continue;
 
-            upgradePicked.mOnPurchased = new UnityEvent();
+            //upgradePicked.mOnPurchased = new UnityEvent();
 
             GameObject upgradeButton = GameObject.Instantiate(mUpgradeButtonPrefab, mParent);
             upgradeButton.SetActive(true);
@@ -82,7 +131,7 @@ public class UpgradeManager : MonoBehaviour
             if (upgradePicked.mBackground)
                 upgradeButton.GetComponentInChildren<Image>().sprite = upgradePicked.mBackground;
 
-            int id = rand;
+            string id = upgradePicked.mName;
 
             Button btn = upgradeButton.GetComponentInChildren<Button>();
 
@@ -99,17 +148,39 @@ public class UpgradeManager : MonoBehaviour
             upgradeButton.name = upgradePicked.mName + " Upgrade Card";
 
             currentUpgrades++;
+            fallbackCurrent++;
 
         }
     }
 
-    public void PurchasedUpgrade(int id)
+    public void PurchasedUpgrade(string id)
     {
-        mUpgrades[id].mOnPurchased.Invoke();
-        mUpgrades[id].Purchased = true;
-     
-        UpgradeChosen();
-        AddTarotToCollection(mUpgrades[id]);
+        for (int i = 0; i < mUpgrades.Length; i++)
+        {
+            if (mUpgrades[i].mName.ToLower() != id.ToLower()) continue;
+
+            mUpgrades[i].mOnPurchased.Invoke();
+            mUpgrades[i].Purchased = true;
+
+
+            UpgradeChosen();
+            AddTarotToCollection(mUpgrades[i]);
+            break;
+        }
+    }
+
+    void SilentPurchase(string id)
+    {
+        for (int i = 0; i < mUpgrades.Length; i++)
+        {
+            if (mUpgrades[i].mName.ToLower() != id.ToLower()) continue;
+
+            mUpgrades[i].mOnPurchased.Invoke();
+            mUpgrades[i].Purchased = true;
+
+            AddTarotToCollection(mUpgrades[i]);
+            break;
+        }
     }
 
     public void UpgradeChosen()
@@ -118,6 +189,9 @@ public class UpgradeManager : MonoBehaviour
         {
             mUpgradeButtons[i].GetComponentInChildren<Animator>().SetTrigger("Used");
         }
+
+        if (mUpgradeUI)
+            mUpgradeUI.SetActive(false);
 
         mOnUpgradePicked.Invoke();
     }
@@ -131,7 +205,84 @@ public class UpgradeManager : MonoBehaviour
         tarot.GetComponent<Image>().sprite = _upgrade.mBackground;
         TextMeshProUGUI text = tarot.GetComponentInChildren<TextMeshProUGUI>();
 
-        if(text)
+        if (text)
             text.text = _upgrade.mName;
+    }
+
+    public void SaveUpgrades()
+    {
+#if UNITY_EDITOR
+        if (!Application.isPlaying) return;
+#endif
+        string path;
+        int mode = PlayerPrefs.GetInt("game_mode");
+
+        path = Application.persistentDataPath + "/tarot_upgrade_" + mode.ToString() + ".bin";
+
+        BinaryFormatter format = new BinaryFormatter();
+        FileStream stream = new FileStream(path, FileMode.Create);
+        format.Serialize(stream, mUpgradeSave);
+        stream.Close();
+    }
+
+    UpgradeSaveContainer LoadUpgrades()
+    {
+        string path;
+        int mode = PlayerPrefs.GetInt("game_mode");
+        path = Application.persistentDataPath + "/tarot_upgrade_" + mode.ToString() + ".bin";
+
+        if (File.Exists(path))
+        {
+            BinaryFormatter format = new BinaryFormatter();
+            FileStream stream = new FileStream(path, FileMode.Open);
+
+            mUpgradeSave = format.Deserialize(stream) as UpgradeSaveContainer;
+            stream.Close();
+
+            mHasLoadedSave = true;
+            return mUpgradeSave;
+        }
+        else
+        {
+            return mUpgradeSave = new UpgradeSaveContainer();
+        }
+    }
+
+    public void SaveAllStats()
+    {
+        UpdateUpgradeData();
+        SaveUpgrades();
+    }
+
+    void UpdateUpgradeData()
+    {
+        mUpgradeSave.mUpgradeData = new UpgradeData[mUpgrades.Length];
+
+        for (int i = 0; i < mUpgrades.Length; i++)
+        {
+            mUpgradeSave.mUpgradeData[i].mName = mUpgrades[i].mName;
+            mUpgradeSave.mUpgradeData[i].mPurchased = mUpgrades[i].Purchased;
+        }
+    }
+
+    void FetehUpgradeData()
+    {
+        if (!mHasLoadedSave) mUpgradeSave.mUpgradeData = new UpgradeData[mUpgrades.Length];
+
+        for (int i = 0; i < mUpgradeSave.mUpgradeData.Length; i++)
+        {
+            mUpgrades[i].Purchased = mUpgradeSave.mUpgradeData[i].mPurchased;
+
+            if (mUpgrades[i].Purchased)
+                SilentPurchase(mUpgradeSave.mUpgradeData[i].mName);
+        }
+    }
+
+    private void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.Space))
+        {
+            SaveAllStats();
+        }
     }
 }

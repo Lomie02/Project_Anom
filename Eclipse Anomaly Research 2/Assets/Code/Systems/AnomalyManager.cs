@@ -63,7 +63,8 @@ public class AnomalyManager : MonoBehaviour
 
             ZoneAsset targetZone = SelectRandomZone(zonesReady);
 
-            targetZone.SpawnRandomAnomaly();
+            if (targetZone)
+                targetZone.SpawnRandomAnomaly();
 
             yield return new WaitForSeconds(mSpawnTime);
         }
@@ -88,9 +89,16 @@ public class AnomalyManager : MonoBehaviour
             }
             else
             {
-                zone = _list[0];
-                mPreviousZone = zone.GetId();
-                HasSelectedZone = true;
+                if (_list.Count != 0)
+                {
+                    zone = _list[0];
+                    mPreviousZone = zone.GetId();
+                    HasSelectedZone = true;
+                }
+                else
+                {
+                    break;
+                }
             }
         }
 
