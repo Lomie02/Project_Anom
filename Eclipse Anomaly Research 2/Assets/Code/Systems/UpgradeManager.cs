@@ -119,11 +119,7 @@ public class UpgradeManager : MonoBehaviour
 
             var upgradePicked = mAvailableUpgrades[rand];
 
-            Debug.Log(rand);
-
             if (upgradePicked.mChosenForCard) continue;
-
-            //upgradePicked.mOnPurchased = new UnityEvent();
 
             GameObject upgradeButton = GameObject.Instantiate(mUpgradeButtonPrefab, mParent);
             upgradeButton.SetActive(true);

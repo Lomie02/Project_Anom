@@ -1,4 +1,8 @@
+using JetBrains.Annotations;
+using System.Collections;
 using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.UI;
 
 enum PlayerDirection
 {
@@ -34,14 +38,26 @@ public class PlayerManager : MonoBehaviour
     public GameObject mViewZones;
 
     public int mPlayerLives = 3;
+    bool mHasAnomalyPurgeUpgrade = false;
+    bool mPurgeInProgress = false;
+
+    [Header("Player Stats")]
+    public Slider mPlayerSanityBar;
+    float mPlayerSanity = 100;
+    public UnityEvent mMaxSanityReached;
+
+    AnomalyDecayManager mAnomalyDecayManager;
 
     void Start()
     {
+        mAnomalyDecayManager = FindAnyObjectByType<AnomalyDecayManager>();
         mPlayerCamera = GetComponentInChildren<Camera>();
 
         mDefaultFov = mPlayerCamera.fieldOfView;
 
         SetTouchZone(mTouchZonesOnStart);
+
+        mPlayerSanityBar.value = mPlayerSanity;
     }
 
     public void Update()
@@ -80,6 +96,18 @@ public class PlayerManager : MonoBehaviour
                 mPlayerCamera.fieldOfView = mTargetFieldOfView;
                 mLerpingZoom = false;
             }
+        }
+
+        if (mAnomalyDecayManager)
+        {
+            if (mAnomalyDecayManager.GetDecayAmount() > 0.5f && mPlayerSanityBar.value > 1)
+            {
+                mPlayerSanity -= Time.deltaTime;
+                mPlayerSanityBar.value = mPlayerSanity;
+
+                if (mPlayerSanityBar.value <= 1)
+                    mMaxSanityReached.Invoke();
+        }
         }
     }
 
@@ -137,4 +165,21 @@ public class PlayerManager : MonoBehaviour
         mLerpingRotation = true;
         mDirections = PlayerDirection.Forward;
     }
+
+    public void AnomalyPurge()
+    {
+        if (mPurgeInProgress) return;
+
+        mPurgeInProgress = true;
+        StartCoroutine(ProcessPurge());
+    }
+
+    IEnumerator ProcessPurge()
+    {
+        yield return new WaitForSeconds(10);
+
+        mPurgeInProgress = false;
+    }
+
+
 }

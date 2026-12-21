@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Events;
 
 public class BeaconManager : MonoBehaviour
 {
@@ -19,6 +20,7 @@ public class BeaconManager : MonoBehaviour
     float mTimer;
     float mChargeRate;
 
+    public UnityEvent mChargeReleased;
     bool mIsBeaconReady = false;
     void Start()
     {
@@ -60,6 +62,8 @@ public class BeaconManager : MonoBehaviour
         mIsBeaconReady = false;
         mBeaconLight.intensity = 0;
         mBeaconShader.sharedMaterials[1].SetFloat("_Intensity", mTimer);
+
+        mChargeReleased.Invoke();
     }
 
     public void UpgradeDoubleCharge()

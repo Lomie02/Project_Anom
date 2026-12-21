@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Events;
 
 public class AnomalyManager : MonoBehaviour
 {
@@ -15,8 +16,20 @@ public class AnomalyManager : MonoBehaviour
     bool mFirstTimeSpawn = true;
     bool mAnomSpawnActive = false;
 
+    public GameObject mWarningAnom;
+
+    int mAnomaliesActive;
+    public int mMaxAnomaliesActive = 3;
+
+    float mAnomalyHealth = 100;
+    public float mAnomalyHealthMultipler = 5;
+
+    public UnityEvent mOnCollapse;
+
     void Start()
     {
+        if (mWarningAnom)
+            mWarningAnom.SetActive(false);
         // Find & add all zones
         ZoneAsset[] zones = GetComponentsInChildren<ZoneAsset>();
 
@@ -64,7 +77,11 @@ public class AnomalyManager : MonoBehaviour
             ZoneAsset targetZone = SelectRandomZone(zonesReady);
 
             if (targetZone)
+            {
                 targetZone.SpawnRandomAnomaly();
+                mAnomaliesActive++;
+                CheckWarning();
+            }
 
             yield return new WaitForSeconds(mSpawnTime);
         }
@@ -105,15 +122,40 @@ public class AnomalyManager : MonoBehaviour
         return zone;
     }
 
+    public void Update()
+    {
+        if (mWarningAnom.activeSelf) // Warning is showing so drain health
+        {
+            mAnomalyHealth -= mAnomalyHealthMultipler * Time.deltaTime;
+        }
+        else
+        {
+            mAnomalyHealth += mAnomalyHealthMultipler * Time.deltaTime;
+        }
+
+        if(mAnomalyHealth < 2)
+        {
+            mOnCollapse.Invoke();
+        }
+
+        mAnomalyHealth = Mathf.Clamp(mAnomalyHealth, 0, 100);
+    }
+
     public void ReportAnomaly(ZoneAsset _zone)
     {
         _zone.ClearAnomalies();
+        mAnomaliesActive--;
+        CheckWarning();
+    }
+
+    void CheckWarning()
+    {
+        if (mWarningAnom)
+            mWarningAnom.SetActive(mAnomaliesActive >= mMaxAnomaliesActive);
     }
 
     public bool ReportAnomaly(AnomalyType _type, int _zoneId)
     {
-
-
 
         return false;
     }
