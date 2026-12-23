@@ -43,7 +43,8 @@ public class PlayerManager : MonoBehaviour
 
     [Header("Player Stats")]
     public Slider mPlayerSanityBar;
-    float mPlayerSanity = 100;
+    public float mPlayerSanity = 100;
+    public float mMaxSanityTolerance = 0.5f;
     public UnityEvent mMaxSanityReached;
 
     AnomalyDecayManager mAnomalyDecayManager;
@@ -58,6 +59,7 @@ public class PlayerManager : MonoBehaviour
         SetTouchZone(mTouchZonesOnStart);
 
         mPlayerSanityBar.value = mPlayerSanity;
+        mPlayerSanityBar.maxValue = mPlayerSanity;
     }
 
     public void Update()
@@ -100,14 +102,17 @@ public class PlayerManager : MonoBehaviour
 
         if (mAnomalyDecayManager)
         {
-            if (mAnomalyDecayManager.GetDecayAmount() > 0.5f && mPlayerSanityBar.value > 1)
+            if (mAnomalyDecayManager.GetDecayAmount() > mMaxSanityTolerance && mPlayerSanity > 0)
             {
-                mPlayerSanity -= Time.deltaTime;
+                mPlayerSanity -= mAnomalyDecayManager.GetDecayAmount() * Time.deltaTime;
                 mPlayerSanityBar.value = mPlayerSanity;
 
-                if (mPlayerSanityBar.value <= 1)
+                if (mPlayerSanity <= 5)
+                {
                     mMaxSanityReached.Invoke();
-        }
+                    Debug.Log("Max Sanity Reached");
+                }
+            }
         }
     }
 

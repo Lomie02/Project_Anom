@@ -32,6 +32,7 @@ public class AnomalyDecayManager : MonoBehaviour
         mDecayVolume.weight = mDecayAmount;
 
         mChromaticAberration.intensity.Override(Mathf.Sin(Time.frameCount * 0.5f));
+
     }
 
     public float GetDecayAmount()

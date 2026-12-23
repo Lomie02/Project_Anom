@@ -26,12 +26,15 @@ public class AnomalyManager : MonoBehaviour
 
     public UnityEvent mOnCollapse;
 
+    TaskManager mGameTasks;
+
     void Start()
     {
         if (mWarningAnom)
             mWarningAnom.SetActive(false);
         // Find & add all zones
         ZoneAsset[] zones = GetComponentsInChildren<ZoneAsset>();
+        mGameTasks = FindAnyObjectByType<TaskManager>();
 
         foreach (ZoneAsset z in zones)
         {
@@ -43,6 +46,13 @@ public class AnomalyManager : MonoBehaviour
     {
         mAnomSpawnActive = true;
         StartCoroutine(SpawnAnomaly());
+
+    }
+
+    public void ResetAnomalies()
+    {
+        mAnomalyHealth = 100;
+        ClearAllAnomalies();
     }
 
     public void StopSpawn()
@@ -133,7 +143,7 @@ public class AnomalyManager : MonoBehaviour
             mAnomalyHealth += mAnomalyHealthMultipler * Time.deltaTime;
         }
 
-        if(mAnomalyHealth < 2)
+        if (mAnomalyHealth < 2)
         {
             mOnCollapse.Invoke();
         }
@@ -144,7 +154,22 @@ public class AnomalyManager : MonoBehaviour
     public void ReportAnomaly(ZoneAsset _zone)
     {
         _zone.ClearAnomalies();
+
+        if (mGameTasks)
+            mGameTasks.AddPoint("anom_report");
+
         mAnomaliesActive--;
+        CheckWarning();
+    }
+
+    public void ClearAllAnomalies()
+    {
+        foreach (ZoneAsset zone in mZoneObjects)
+        {
+            zone.ClearAnomalies();
+        }
+
+        mAnomaliesActive = 0;
         CheckWarning();
     }
 

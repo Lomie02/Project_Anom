@@ -46,10 +46,15 @@ public class ModeSelectManager : MonoBehaviour
     [SerializeField] GameObject mSpacer;
     [SerializeField] GameObject mReturnButton;
 
+    [SerializeField] TextMeshProUGUI mCurrentNightText;
+
     int mCurrentModeSelected = -1;
+
+    GameDataManager mDataManager;
 
     private void Start()
     {
+        mDataManager = FindAnyObjectByType<GameDataManager>();
         mGameManager = FindAnyObjectByType<GameManager>();
 
         SetViewer(false);
@@ -87,6 +92,9 @@ public class ModeSelectManager : MonoBehaviour
         //===============================
         mGameModeName.text = mGameModes[mCurrentModeSelected].mName;
         mGameModeDescription.text = mGameModes[mCurrentModeSelected].mDescription;
+
+        if (mCurrentNightText && mDataManager)
+            mCurrentNightText.text = "Night Progress: " + mDataManager.GetNightData((GameModes)mCurrentModeSelected).CurrentNight;
 
         if (mGameModes[mCurrentModeSelected].mThumbnail)
         {

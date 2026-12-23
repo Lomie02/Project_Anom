@@ -273,12 +273,4 @@ public class UpgradeManager : MonoBehaviour
                 SilentPurchase(mUpgradeSave.mUpgradeData[i].mName);
         }
     }
-
-    private void Update()
-    {
-        if (Input.GetKeyDown(KeyCode.Space))
-        {
-            SaveAllStats();
-        }
-    }
 }
