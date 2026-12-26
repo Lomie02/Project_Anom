@@ -11,6 +11,7 @@ public enum AnomalyType
     Ghost,
     Light,
     CameraMalfunction,
+    Audio,
 }
 public class AnomalyAsset : MonoBehaviour
 {

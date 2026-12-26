@@ -67,7 +67,6 @@ public class UpgradeManager : MonoBehaviour
         else
             PlayerPrefs.DeleteKey("new_game_load");
 
-
         // Create Tarots
         if (mUpgradeOnStart)
             SetUpUpgradeCards();
@@ -229,19 +228,39 @@ public class UpgradeManager : MonoBehaviour
 
         if (File.Exists(path))
         {
-            BinaryFormatter format = new BinaryFormatter();
-            FileStream stream = new FileStream(path, FileMode.Open);
+            try
+            {
+                BinaryFormatter format = new BinaryFormatter();
 
-            mUpgradeSave = format.Deserialize(stream) as UpgradeSaveContainer;
-            stream.Close();
+                using (FileStream stream = new FileStream(path, FileMode.Open))
+                {
+                    mUpgradeSave = format.Deserialize(stream) as UpgradeSaveContainer;
+                }
 
-            mHasLoadedSave = true;
-            return mUpgradeSave;
+                if (mUpgradeSave != null && mUpgradeSave.mUpgradeData != null)
+                {
+                    mHasLoadedSave = true;
+                    return mUpgradeSave;
+                }
+
+                Debug.LogWarning("Upgrade save is invalid. Creating new save.");
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogError("Failed to load upgrade save: " + e.Message);
+            }
         }
-        else
+
+        // Create fresh upgrade save
+        mUpgradeSave = new UpgradeSaveContainer
         {
-            return mUpgradeSave = new UpgradeSaveContainer();
-        }
+            mUpgradeData = new UpgradeData[mUpgrades.Length]
+        };
+
+        UpdateUpgradeData();
+        SaveUpgrades();
+
+        return mUpgradeSave;
     }
 
     public void SaveAllStats()
@@ -263,7 +282,13 @@ public class UpgradeManager : MonoBehaviour
 
     void FetehUpgradeData()
     {
-        if (!mHasLoadedSave) mUpgradeSave.mUpgradeData = new UpgradeData[mUpgrades.Length];
+        if (!mHasLoadedSave)
+        {
+            mUpgradeSave = new UpgradeSaveContainer
+            {
+                mUpgradeData = new UpgradeData[mUpgrades.Length]
+            };
+        }
 
         for (int i = 0; i < mUpgradeSave.mUpgradeData.Length; i++)
         {

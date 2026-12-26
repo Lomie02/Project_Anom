@@ -186,5 +186,9 @@ public class PlayerManager : MonoBehaviour
         mPurgeInProgress = false;
     }
 
+    public void UpgradeSanity()
+    {
+        mPlayerSanity = mPlayerSanity + 20f;
+    }
 
 }

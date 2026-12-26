@@ -89,4 +89,11 @@ public class ZoneAsset : MonoBehaviour
 
         return mCurrentAnomaly.GetAnomalyType();
     }
+
+    public AnomalyAsset GetAnomalyAsset()
+    {
+        if(!mCurrentAnomaly) return new AnomalyAsset();
+
+        return mCurrentAnomaly;
+    }
 }

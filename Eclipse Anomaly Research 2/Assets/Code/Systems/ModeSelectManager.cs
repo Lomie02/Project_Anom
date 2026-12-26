@@ -112,6 +112,7 @@ public class ModeSelectManager : MonoBehaviour
         PlayerPrefs.SetInt("game_mode", (int)mGameModes[mCurrentModeSelected].mMode);
         PlayerPrefs.Save();
 
+
         mGameManager.ChangeScene(mGameModes[mCurrentModeSelected].mLevelName);
     }
 
@@ -120,6 +121,8 @@ public class ModeSelectManager : MonoBehaviour
         PlayerPrefs.SetInt("new_game_load", 1);
         PlayerPrefs.SetInt("game_mode", (int)mGameModes[mCurrentModeSelected].mMode);
         PlayerPrefs.Save();
+
+        mDataManager.ResetSave(mGameModes[mCurrentModeSelected].mMode);
 
         mGameManager.ChangeScene(mGameModes[mCurrentModeSelected].mLevelName);
     }

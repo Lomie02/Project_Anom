@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.Rendering;
@@ -14,19 +15,35 @@ public class AnomalyDecayManager : MonoBehaviour
     public Volume mDecayVolume;
     ChromaticAberration mChromaticAberration;
     public UnityEvent mOnMaxDecay;
+
+    bool mDecayOnCooldown = false;
+    public float mDecayCooldownDuration = 15;
+
+    NightSettings mNightSettings;
     void Start()
     {
+        mNightSettings = FindAnyObjectByType<NightSettings>();
+
         mDecayVolume.weight = 0;
         mDecayVolume.profile.TryGet(out mChromaticAberration);
+
+        StartCoroutine(ValidateStats());
+    }
+
+    IEnumerator ValidateStats()
+    {
+        yield return new WaitForSeconds(0.2f);
+
+        if (mNightSettings)
+            mDefaultDecay = mNightSettings.GetNight().mBeaconDecay;
     }
 
     // Update is called once per frame
     void Update()
     {
-        if (!mEnableDecay) return;
+        if (!mEnableDecay || mDecayOnCooldown) return;
 
         mDecayAmount += mDefaultDecay * mDecayMultiplier * Time.deltaTime;
-        mDecayMultiplier += 0.01f * Time.deltaTime;
 
         mDecayAmount = Mathf.Clamp(mDecayAmount, 0, mMaxDecay);
         mDecayVolume.weight = mDecayAmount;
@@ -47,9 +64,20 @@ public class AnomalyDecayManager : MonoBehaviour
 
     public void ResetDecay()
     {
+        if (mDecayOnCooldown) return;
         mDecayAmount = 0;
         mDecayMultiplier = 0.1f;
-
         mDecayVolume.weight = mDecayAmount;
+
+        StartCoroutine(CooldownDecay());
     }
+
+    IEnumerator CooldownDecay()
+    {
+        mDecayOnCooldown = true;
+        yield return new WaitForSeconds(mDecayCooldownDuration);
+        mDecayOnCooldown = false;
+
+    }
+
 }

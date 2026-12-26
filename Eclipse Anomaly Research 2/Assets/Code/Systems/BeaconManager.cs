@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -22,12 +23,17 @@ public class BeaconManager : MonoBehaviour
 
     public UnityEvent mChargeReleased;
     bool mIsBeaconReady = false;
+
+    public float mBeaconCooldownDuration = 3f;
+    bool mBeaconOnCooldown = false;
+
     void Start()
     {
         mTimer = 0;
         mBeaconShader.sharedMaterials[1].SetFloat("_Intensity", mTimer);
         mBeaconLight.intensity = 0;
     }
+
 
     // Update is called once per frame
     void Update()
@@ -56,18 +62,26 @@ public class BeaconManager : MonoBehaviour
     }
     public void ReleaseCharge()
     {
-        if (!mIsBeaconReady) return;
+        if (!mIsBeaconReady || mBeaconOnCooldown) return;
 
         mTimer = 0;
-        mIsBeaconReady = false;
         mBeaconLight.intensity = 0;
         mBeaconShader.sharedMaterials[1].SetFloat("_Intensity", mTimer);
 
         mChargeReleased.Invoke();
+        StartCoroutine(BeaconRechargeDelay());
     }
 
     public void UpgradeDoubleCharge()
     {
         mDoubleChargeEnabled = true;
+    }
+
+    IEnumerator BeaconRechargeDelay()
+    {
+        mBeaconOnCooldown = true;
+        yield return new WaitForSeconds(mBeaconCooldownDuration);
+        mBeaconOnCooldown = false;
+        mIsBeaconReady = false;
     }
 }

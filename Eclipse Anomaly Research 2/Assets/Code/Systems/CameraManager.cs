@@ -42,8 +42,12 @@ public class CameraManager : MonoBehaviour
     public TextMeshProUGUI mResultsText;
 
     public float mScanDuration = 5f;
+
+    GameStatsManager mGameStatsManager;
+
     void Start()
     {
+        mGameStatsManager = FindAnyObjectByType<GameStatsManager>();
         mPlayerManager = FindAnyObjectByType<PlayerManager>();
         mAnomalyManager = GetComponent<AnomalyManager>();
         // Find & add all zones
@@ -57,6 +61,8 @@ public class CameraManager : MonoBehaviour
 
         StartCoroutine(SetUp());
         mScanPulse.SetActive(false);
+
+
 
     }
 
@@ -140,6 +146,7 @@ public class CameraManager : MonoBehaviour
         }
         else
         {
+            mAnomalyManager.FalseReport();
             mResultsText.text = "NO ANOMALY DETECTED";
             mResultsText.color = Color.red;
         }
@@ -149,8 +156,11 @@ public class CameraManager : MonoBehaviour
         mScanRecticle.gameObject.SetActive(false);
         mScanPulse.SetActive(false);
 
-        // Display results
+        // Update Results Quota
+        if (mGameStatsManager)
+            mGameStatsManager.UpdateQuotaInterface();
     }
+
 
     IEnumerator SetUp()
     {

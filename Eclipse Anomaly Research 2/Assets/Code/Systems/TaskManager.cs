@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -29,6 +30,28 @@ public class TaskManager : MonoBehaviour
     GameModeTask mCurrentModeTask;
 
     bool mCurrentGameModeTaskSet = false;
+
+    NightSettings mNightSettings;
+    private void Awake()
+    {
+        SetGameModeTask((GameModes)PlayerPrefs.GetInt("game_mode")); // Active game mode
+    }
+
+    public void Start()
+    {
+        mNightSettings = FindAnyObjectByType<NightSettings>();
+
+        StartCoroutine(ValidateStats());
+    }
+
+    IEnumerator ValidateStats()
+    {
+        yield return new WaitForSeconds(0.2f);
+
+        if (mNightSettings) //Set the max points for reports
+            SetMaxPoint("anom_report", mNightSettings.GetNight().mMaxPoints);
+    }
+
     public void SetGameModeTask(GameModes mode)
     {
         for (int i = 0; i < mGameModeTasks.Length; i++)
@@ -87,5 +110,19 @@ public class TaskManager : MonoBehaviour
             mCurrentModeTask.mTasks[i].MaxPoints = _newMax;
             break;
         }
+    }
+
+    public PlayerTask GetMaxofTask(string _name)
+    {
+        if (!mCurrentGameModeTaskSet) return new PlayerTask();
+
+        for (int i = 0; i < mCurrentModeTask.mTasks.Length; i++)
+        {
+            if (mCurrentModeTask.mTasks[i].Name.ToLower() != _name.ToLower()) continue;
+
+            return mCurrentModeTask.mTasks[i];
+        }
+
+        return new PlayerTask();
     }
 }

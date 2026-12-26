@@ -3,6 +3,14 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 
+[System.Serializable]
+
+public struct AnomalyZoneCollection
+{
+    public ZoneAsset Zone;
+    public AnomalyAsset Anomaly;
+}
+
 public class AnomalyManager : MonoBehaviour
 {
     public CameraManager CameraManager;
@@ -27,7 +35,13 @@ public class AnomalyManager : MonoBehaviour
     public UnityEvent mOnCollapse;
 
     TaskManager mGameTasks;
+    bool mAnomalySpawnCooldown = false;
+    public float mAnomalyCooldownDuration = 5f;
 
+    public bool mReachMaxFalseAnoms = false;
+    public int mMaxFalseReports = 4;
+    int mCurrentFalseReports;
+    NightSettings mNightSettings;
     void Start()
     {
         if (mWarningAnom)
@@ -40,6 +54,17 @@ public class AnomalyManager : MonoBehaviour
         {
             mZoneObjects.Add(z);
         }
+
+        mNightSettings = FindAnyObjectByType<NightSettings>();
+        StartCoroutine(ValidateStats());
+    }
+
+    IEnumerator ValidateStats()
+    {
+        yield return new WaitForSeconds(0.2f);
+
+        if (mNightSettings)
+            mMaxFalseReports = mNightSettings.GetNight().mMaxFalseReports;
     }
 
     public void StartAnomalySpawn()
@@ -70,6 +95,11 @@ public class AnomalyManager : MonoBehaviour
                 yield return new WaitForSeconds(mStartWait);
             }
 
+            if (mAnomalySpawnCooldown)
+            {
+                yield return new WaitForSeconds(mAnomalyCooldownDuration);
+                mAnomalySpawnCooldown = false;
+            }
             List<ZoneAsset> zonesReady = new List<ZoneAsset>();
 
             // Prepare a list of zones that have no active anomaly.
@@ -158,6 +188,7 @@ public class AnomalyManager : MonoBehaviour
         if (mGameTasks)
             mGameTasks.AddPoint("anom_report");
 
+        mAnomalySpawnCooldown = true;
         mAnomaliesActive--;
         CheckWarning();
     }
@@ -185,4 +216,49 @@ public class AnomalyManager : MonoBehaviour
         return false;
     }
 
+    public int GetMaxFalseReports()
+    {
+        return mMaxFalseReports;
+    }
+
+    public int GetCurrentFalseReports()
+    {
+        return mCurrentFalseReports;
+    }
+
+    public void FalseReport()
+    {
+        if (!mAnomSpawnActive || mReachMaxFalseAnoms) return;
+        mCurrentFalseReports++;
+
+        if(mCurrentFalseReports >= mMaxFalseReports)
+        {
+            mReachMaxFalseAnoms = true;
+            mOnCollapse.Invoke();
+        }
+    }
+
+    public void ResetFalseReports()
+    {
+        mCurrentFalseReports = 0;
+        mReachMaxFalseAnoms = false;
+    }
+
+    public List<AnomalyZoneCollection> GetAllActiveAnomalies()
+    {
+        List<AnomalyZoneCollection> amonList = new List<AnomalyZoneCollection>();
+
+        for (int i = 0; i < mZoneObjects.Count; i++)
+        {
+            if (!mZoneObjects[i].IsAnomalyActive()) continue;
+
+            AnomalyZoneCollection asset;
+
+            asset.Zone = mZoneObjects[i];
+            asset.Anomaly = mZoneObjects[i].GetAnomalyAsset();
+            amonList.Add(asset);
+        }
+
+        return amonList;
+    }
 }
